@@ -4,6 +4,7 @@ import Container from '@components/Container'
 import Input from '@components/forms/Input'
 import Icons from '@components/Icon'
 import UnstyledLink from '@components/links/UnstyledLink'
+import ProductCardPrice from '@components/ProductCardPrice'
 import SearchEmptyState from '@components/Search/SearchEmptyState'
 import ServiceSuggestion from '@components/Search/ServiceSuggestion'
 import listLocation from '@constant/location'
@@ -15,7 +16,6 @@ import classNames from '@lib/classnames'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
 import useProductStore from '@store/useProductStore'
-import { formatRupiah } from '@utils/currency'
 import debounce from '@utils/debounce'
 import { decodeHtml, sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
@@ -1452,12 +1452,10 @@ const Headers = () => {
                                                                         ) : null
                                                                     })()}
 
-                                                                    {product.stock_status === 'instock' &&
-                                                                        product.price !== '' && (
-                                                                            <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'>
-                                                                                {formatRupiah(product.price)}
-                                                                            </p>
-                                                                        )}
+                                                                    <ProductCardPrice
+                                                                        product={product}
+                                                                        className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'
+                                                                    />
                                                                 </div>
                                                             </div>
                                                         </UnstyledLink>

@@ -2,11 +2,11 @@ import Button from '@components/buttons/Button'
 import Container from '@components/Container'
 import Icons from '@components/Icon'
 import UnstyledLink from '@components/links/UnstyledLink'
+import ProductCardPrice from '@components/ProductCardPrice'
 import listLocation from '@constant/location'
 import { WooCommerce } from '@lib/api'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
-import { formatRupiah } from '@utils/currency'
 import { sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
 import Image from 'next/image'
@@ -265,11 +265,10 @@ const Highlight = () => {
                                                               </p>
                                                           ) : null
                                                       })()}
-                                                      {product.stock_status === 'instock' && product.price !== '' && (
-                                                          <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark truncate px-2'>
-                                                              {formatRupiah(product.price)}
-                                                          </p>
-                                                      )}
+                                                      <ProductCardPrice
+                                                          product={product}
+                                                          className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark truncate px-2'
+                                                      />
                                                   </div>
                                               </div>
                                           </UnstyledLink>

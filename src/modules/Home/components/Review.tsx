@@ -1,8 +1,8 @@
 import Button from '@components/buttons/Button'
 import Container from '@components/Container'
 import Icons from '@components/Icon'
+import ProductCardPrice from '@components/ProductCardPrice'
 import { WooCommerce } from '@lib/api'
-import { formatRupiah } from '@utils/currency'
 import { sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
 import Image from 'next/image'
@@ -206,11 +206,10 @@ const Review = () => {
                                                         ) : null
                                                     })()}
 
-                                                    {product?.stock_status === 'instock' && product?.price !== '' && (
-                                                        <p className='xl:text-subheading-6-desktop text-subheading-6-mobile text-accent-price-dark'>
-                                                            {formatRupiah(product.price)}
-                                                        </p>
-                                                    )}
+                                                    <ProductCardPrice
+                                                        product={product}
+                                                        className='xl:text-subheading-6-desktop text-subheading-6-mobile text-accent-price-dark'
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
@@ -302,11 +301,10 @@ const Review = () => {
                                                         ) : null
                                                     })()}
 
-                                                    {product?.stock_status === 'instock' && product?.price !== '' && (
-                                                        <p className='text-subheading-6-mobile text-accent-price-dark'>
-                                                            {formatRupiah(product.price)}
-                                                        </p>
-                                                    )}
+                                                    <ProductCardPrice
+                                                        product={product}
+                                                        className='text-subheading-6-mobile text-accent-price-dark'
+                                                    />
                                                 </div>
                                             </div>
                                         </div>

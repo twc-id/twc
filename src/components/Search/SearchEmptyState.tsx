@@ -1,10 +1,10 @@
 import UnstyledLink from '@components/links/UnstyledLink'
+import ProductCardPrice from '@components/ProductCardPrice'
 import { WooCommerce } from '@lib/api'
 import classNames from '@lib/classnames'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
 import { useQuery } from '@tanstack/react-query'
-import { formatRupiah } from '@utils/currency'
 import { sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
 import { getWhatsAppLinkFromTemplate, WHATSAPP_DISPLAY_NUMBER } from '@utils/whatsapp'
@@ -154,11 +154,10 @@ const SearchEmptyState: React.FC<SearchEmptyStateProps> = ({ query, products, lo
                                                   {statusLine}
                                               </p>
                                           )}
-                                          {product.stock_status === 'instock' && product.price !== '' && (
-                                              <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'>
-                                                  {formatRupiah(product.price)}
-                                              </p>
-                                          )}
+                                          <ProductCardPrice
+                                              product={product}
+                                              className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'
+                                          />
                                       </div>
                                   </UnstyledLink>
                               )

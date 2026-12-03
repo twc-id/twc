@@ -1,11 +1,11 @@
 import Button from '@components/buttons/Button'
 import UnstyledLink from '@components/links/UnstyledLink'
+import ProductCardPrice from '@components/ProductCardPrice'
 import SearchEmptyState from '@components/Search/SearchEmptyState'
 import Skeleton from '@components/Skeleton'
 import listLocation from '@constant/location'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
-import { formatRupiah } from '@utils/currency'
 import { sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
 import Image from 'next/image'
@@ -142,11 +142,10 @@ const Content: React.FC<ContentProps> = ({
                                                 </p>
                                             ) : null
                                         })()}
-                                        {item.stock_status === 'instock' && item.price !== '' && (
-                                            <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'>
-                                                {formatRupiah(item.price)}
-                                            </p>
-                                        )}
+                                        <ProductCardPrice
+                                            product={item}
+                                            className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'
+                                        />
                                     </div>
                                 </div>
                             </UnstyledLink>
