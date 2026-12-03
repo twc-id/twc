@@ -1,5 +1,6 @@
 import Button from '@components/buttons/Button'
 import UnstyledLink from '@components/links/UnstyledLink'
+import SearchEmptyState from '@components/Search/SearchEmptyState'
 import Skeleton from '@components/Skeleton'
 import listLocation from '@constant/location'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
@@ -21,9 +22,19 @@ interface ContentProps {
     onLoadMore?: () => void
     hasMore?: boolean
     total?: number | null
+    /** Active freetext search keyword, used for the empty state */
+    searchQuery?: string
 }
 
-const Content: React.FC<ContentProps> = ({ products, isLoading, isLoadingMore, onLoadMore, hasMore, total }) => {
+const Content: React.FC<ContentProps> = ({
+    products,
+    isLoading,
+    isLoadingMore,
+    onLoadMore,
+    hasMore,
+    total,
+    searchQuery
+}) => {
     const { t } = useTranslation(['collection', 'home', 'common'])
     const isMobile = useMediaQuery({ maxWidth: 1279 })
     const router = useRouter()
@@ -172,9 +183,13 @@ const Content: React.FC<ContentProps> = ({ products, isLoading, isLoadingMore, o
                     )}
                 </Then>
                 <Else>
-                    <p className='xl:text-paragraph-6-desktop text-paragraph-6-mobile text-grey-200'>
-                        {t('common:no_product')}
-                    </p>
+                    {searchQuery ? (
+                        <SearchEmptyState query={searchQuery} location='Our Collections' />
+                    ) : (
+                        <p className='xl:text-paragraph-6-desktop text-paragraph-6-mobile text-grey-200'>
+                            {t('common:no_product')}
+                        </p>
+                    )}
                 </Else>
             </If>
         </div>

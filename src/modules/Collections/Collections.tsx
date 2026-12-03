@@ -6,9 +6,10 @@ import CTA from '@modules/Collections/components/CTA'
 import Hero from '@modules/Collections/components/Hero'
 import Wrapper from '@modules/Collections/components/Wrapper'
 import useCollectionsFilterStore from '@store/useCollectionsFilterStore'
+import { applyClientFilters } from '@utils/search'
 import { useRouter } from 'next/router'
 import { useTranslation } from 'next-i18next'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from 'react-responsive'
 
 const TAB_MAP = {
@@ -56,7 +57,31 @@ const Collections = () => {
     // Transform brands to the format expected by the component
     const brandOptions = brands.map((b) => ({ id: String(b.id), name: b.name }))
 
+    // Cache of the full (client-filtered) search result list, keyed by search+category+filters,
+    // so "Show more" paginates locally instead of re-fetching.
+    const searchCacheRef = useRef<{ key: string; items: any[] } | null>(null)
+
+    const fetchAllSearchResults = async (term: string): Promise<any[]> => {
+        const perPage = 100
+        const base = `products?search=${encodeURIComponent(term)}&category=${categoryId}&per_page=${perPage}`
+        const first = await WooCommerce.get(`${base}&page=1`)
+        let items: any[] = first.data || []
+        const totalPages =
+            parseInt(first.headers?.['x-wp-totalpages'] ?? first.headers?.['X-WP-TotalPages'] ?? '1', 10) || 1
+        if (totalPages > 1) {
+            // Cap at 5 pages (500 products) to keep the payload sane
+            const rest = await Promise.all(
+                Array.from({ length: Math.min(totalPages, 5) - 1 }, (_, i) => WooCommerce.get(`${base}&page=${i + 2}`))
+            )
+            rest.forEach((r) => {
+                items = items.concat(r.data || [])
+            })
+        }
+        return items
+    }
+
     const fetchPage = async (pageToFetch: number, append = false) => {
+        const searchTerm = (filters?.search ?? '').trim()
         try {
             if (append) {
                 setIsLoadingMore(true)
@@ -69,6 +94,25 @@ const Collections = () => {
             }
 
             const perPage = isMobile ? 6 : 9
+
+            if (searchTerm) {
+                // `products/by-meta` ignores `search`, so fetch native search results for the
+                // category and apply the remaining filters + sorting on the client.
+                const cacheKey = JSON.stringify({ searchTerm, categoryId, filters })
+                if (!append || searchCacheRef.current?.key !== cacheKey) {
+                    const all = await fetchAllSearchResults(searchTerm)
+                    searchCacheRef.current = { key: cacheKey, items: applyClientFilters(all, filters) }
+                }
+                const items = searchCacheRef.current?.items ?? []
+                const pageItems = items.slice((pageToFetch - 1) * perPage, pageToFetch * perPage)
+
+                setTotal(items.length)
+                if (append) setData((prev) => [...prev, ...pageItems])
+                else setData(pageItems)
+                setHasMore(pageToFetch * perPage < items.length)
+                return
+            }
+
             const baseParams: string[] = [`page=${pageToFetch}`, `per_page=${perPage}`, `category=${categoryId}`]
 
             // Build filter queries using shared function from useProduct.ts
@@ -142,7 +186,8 @@ const Collections = () => {
             router.query.gender ||
             router.query.min_price ||
             router.query.max_price ||
-            router.query.sortby
+            router.query.sortby ||
+            router.query.search
 
         // Always reset first, then apply only what's in the URL
         resetFilters()
@@ -164,7 +209,12 @@ const Collections = () => {
                 const condVal = Array.isArray(router.query.condition)
                     ? router.query.condition
                     : [router.query.condition]
-                setFilter('condition', condVal)
+                // Legacy links/bookmarks used graded values (e.g. `pre-owned-very-good`);
+                // they now map to the single `pre-owned` option.
+                const normalized = Array.from(
+                    new Set(condVal.map((c) => (String(c).startsWith('pre-owned-') ? 'pre-owned' : String(c))))
+                )
+                setFilter('condition', normalized)
             }
             if (router.query.gender) {
                 const genderVal = Array.isArray(router.query.gender) ? router.query.gender : [router.query.gender]
@@ -175,6 +225,10 @@ const Collections = () => {
                     min: router.query.min_price ? String(router.query.min_price) : undefined,
                     max: router.query.max_price ? String(router.query.max_price) : undefined
                 })
+            }
+            if (router.query.search) {
+                const searchVal = Array.isArray(router.query.search) ? router.query.search[0] : router.query.search
+                setFilter('search', String(searchVal).trim())
             }
             if (router.query.sortby) {
                 const sortVal = router.query.sortby as string
@@ -222,7 +276,10 @@ const Collections = () => {
             router.replace(
                 {
                     pathname: router.pathname,
-                    query: tabKey === DEFAULT_TAB ? {} : { tab: tabKey }
+                    query: {
+                        ...(tabKey === DEFAULT_TAB ? {} : { tab: tabKey }),
+                        ...(filters.search?.trim() ? { search: filters.search.trim() } : {})
+                    }
                 },
                 undefined,
                 { shallow: true }

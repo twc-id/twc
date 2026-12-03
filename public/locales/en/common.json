@@ -36,5 +36,16 @@
     },
     "search_result": "Search Results",
     "suggestion": "Suggestions",
-    "see_more": "See More"
+    "see_more": "See More",
+    "search": {
+        "see_all": "See all results for “{{query}}”",
+        "label": "Search",
+        "placeholder": "Nickname, model or reference no.",
+        "not_found": "We couldn’t find a match for “{{query}}”",
+        "recommendation": "You might be interested in",
+        "specific_cta": "Looking for a specific watch? Contact us at <wa>{{phone}}</wa> and we’ll help you find it at the best price.",
+        "service_title": "Looking for watch services?",
+        "service_description": "Overhaul, repair, resize and more — handled by our specialists.",
+        "service_cta": "See Watch Services"
+    }
 }

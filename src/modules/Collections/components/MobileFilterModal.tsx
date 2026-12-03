@@ -9,6 +9,7 @@ import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
 import { decodeHtml, sanitizeHtml } from '@utils/html'
 import debounce from 'lodash/debounce'
+import { useTranslation } from 'next-i18next'
 import React, { Fragment, useEffect, useMemo, useState } from 'react'
 import { useCollapse } from 'react-collapsed'
 
@@ -74,6 +75,8 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({
     brandOptions = [],
     brandLoading = false
 }) => {
+    const { t } = useTranslation('common')
+
     // Local temporary filter state
     const [tempFilters, setTempFilters] = useState(initialFilters)
 
@@ -196,7 +199,8 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({
             condition: [],
             gender: [],
             priceRange: {},
-            sortBy: 'default'
+            sortBy: 'default',
+            search: ''
         })
         setLocalMin('')
         setLocalMax('')
@@ -230,7 +234,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({
     }
 
     const handleApply = () => {
-        onApply(tempFilters)
+        onApply({ ...tempFilters, search: String(tempFilters.search ?? '').trim() })
         trackEvent(GA_EVENTS.FILTER_SELECTED, {
             'Button Location': 'Menu Our Collections',
             'Button Page': 'Menu page',
@@ -557,6 +561,44 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({
 
                                 {/* Filter Content */}
                                 <div className='flex-1 overflow-y-auto px-4'>
+                                    {/* Freetext search (nickname, model, reference number) */}
+                                    <form
+                                        className='border-grey-100 border-b py-4'
+                                        role='search'
+                                        onSubmit={(e) => {
+                                            e.preventDefault()
+                                            handleApply()
+                                        }}
+                                    >
+                                        <Input
+                                            name='collections-search-mobile'
+                                            className='h-[42px] px-3'
+                                            inputClassName='text-paragraph-8-mobile'
+                                            placeholder={t('search.placeholder')}
+                                            value={tempFilters.search ?? ''}
+                                            onChange={(value) => setTempFilter('search', value)}
+                                            prefix={
+                                                <Icons
+                                                    icon='Search'
+                                                    width={16}
+                                                    height={16}
+                                                    className='text-grey-black dark:text-grey-white'
+                                                />
+                                            }
+                                            suffix={
+                                                tempFilters.search ? (
+                                                    <button
+                                                        type='button'
+                                                        aria-label='Clear search'
+                                                        onClick={() => setTempFilter('search', '')}
+                                                        className='text-grey-200 hover:text-grey-black flex items-center justify-center focus:outline-none'
+                                                    >
+                                                        <Icons icon='XClose' width={16} height={16} />
+                                                    </button>
+                                                ) : undefined
+                                            }
+                                        />
+                                    </form>
                                     {metaData.map((item) => (
                                         <Collapse
                                             key={item.key}

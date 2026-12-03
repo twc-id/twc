@@ -1,11 +1,13 @@
 import Button from '@components/buttons/Button'
 import Container from '@components/Container'
 import Icons from '@components/Icon'
+import ServiceSuggestion from '@components/Search/ServiceSuggestion'
 import classNames from '@lib/classnames'
 import Content from '@modules/Collections/components/Content'
 import MobileFilterModal from '@modules/Collections/components/MobileFilterModal'
 import Sidebar from '@modules/Collections/components/Sidebar'
 import useCollectionsFilterStore from '@store/useCollectionsFilterStore'
+import { isServiceQuery } from '@utils/search'
 import { useTranslation } from 'next-i18next'
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -38,7 +40,7 @@ const Wrapper: React.FC<WrapperProps> = ({
     brandOptions,
     brandLoading
 }) => {
-    useTranslation(['collection'])
+    const { t } = useTranslation(['collection', 'common'])
     const sectionRef = useRef<HTMLDivElement>(null)
     const topRef = useRef<HTMLDivElement>(null)
 
@@ -53,8 +55,10 @@ const Wrapper: React.FC<WrapperProps> = ({
     const [headerHeight, setHeaderHeight] = useState<number>(0)
     const [isHeaderVisible, setIsHeaderVisible] = useState<boolean>(true)
 
+    const searchTerm = (filters.search ?? '').trim()
+
     const handleApplyFilters = (tempFilters: any) => {
-        const keys = ['brands', 'availability', 'condition', 'gender', 'priceRange', 'sortBy'] as const
+        const keys = ['brands', 'availability', 'condition', 'gender', 'priceRange', 'sortBy', 'search'] as const
         keys.forEach((key) => {
             if (key in tempFilters) {
                 setFilter(key, tempFilters[key])
@@ -273,7 +277,29 @@ const Wrapper: React.FC<WrapperProps> = ({
                                     </div>
                                 )}
                                 <div className={showSidebar ? 'flex-1' : 'w-full'}>
+                                    {searchTerm && (
+                                        <div className='mb-5 flex flex-col gap-4 xl:mb-6'>
+                                            <div className='flex flex-wrap items-center gap-2'>
+                                                <span className='text-grey-black xl:text-paragraph-8-desktop text-paragraph-8-mobile inline-flex h-[42px] items-center gap-2 rounded-xl border bg-white px-4'>
+                                                    <span className='font-semibold'>{t('common:search.label')}:</span>
+                                                    <span className='max-w-[220px] truncate'>{searchTerm}</span>
+                                                    <button
+                                                        type='button'
+                                                        aria-label='Clear search'
+                                                        onClick={() => setFilter('search', '')}
+                                                        className='text-grey-200 hover:text-grey-black flex items-center justify-center focus:outline-none'
+                                                    >
+                                                        <Icons icon='XClose' width={16} height={16} />
+                                                    </button>
+                                                </span>
+                                            </div>
+                                            {isServiceQuery(searchTerm) && (
+                                                <ServiceSuggestion query={searchTerm} location='Our Collections' />
+                                            )}
+                                        </div>
+                                    )}
                                     <Content
+                                        searchQuery={searchTerm}
                                         products={data}
                                         isLoading={isLoading}
                                         isLoadingMore={isLoadingMore}
