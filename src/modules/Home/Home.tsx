@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import Seo from '@components/Seo'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { useComponentVisibility } from '@hooks/useComponentVisibility'
 import React from 'react'
 
@@ -16,18 +17,18 @@ import TimePieceService from './components/TimePieceService'
 
 const Home = () => {
     const { assets } = useAssets()
+    const assetImage = useAssetImage(assets)
     const { data: visibility } = useComponentVisibility()
 
-    const commitmentImage = assets?.find((asset) => asset.name === 'home-1')?.media?.url
-    const journeyImage = assets?.find((asset) => asset.name === 'home-2')?.media?.url
-    console.log(journeyImage)
-    const ctaImage = assets?.find((asset) => asset.name === 'home-3')?.media?.url
-    const sellImage = assets?.find((asset) => asset.name === 'home-4')?.media?.url
-    const reviewImage = assets?.find((asset) => asset.name === 'home-5')?.media?.url
+    const commitmentImage = assetImage('home-1').url
+    const journeyImage = assetImage('home-2').url
+    const ctaImage = assetImage('home-3').url
+    const sellImage = assetImage('home-4').url
+    const reviewImage = assetImage('home-5').url
 
-    const service1Image = assets?.find((asset) => asset.name === 'home-service-6')?.media?.url
-    const service2Image = assets?.find((asset) => asset.name === 'home-service-7')?.media?.url
-    const service3Image = assets?.find((asset) => asset.name === 'home-service-8')?.media?.url
+    const service1Image = assetImage('home-service-6').url
+    const service2Image = assetImage('home-service-7').url
+    const service3Image = assetImage('home-service-8').url
 
     const showTestimonial = visibility?.homepage_testimonial ?? false
     const showNewInInstagram = visibility?.homepage_new_in_instagram ?? false
@@ -36,15 +37,15 @@ const Home = () => {
         <>
             <Seo />
             <Hero />
-            <Commitment image={commitmentImage} />
+            <Commitment image={commitmentImage} position={assetImage('home-1').position} />
             <Highlight />
             <SellReserve sell={sellImage} reserve={reviewImage} />
             <TimePieceService service1={service1Image} service2={service2Image} service3={service3Image} />
-            <Journey image={journeyImage} />
+            <Journey image={journeyImage} position={assetImage('home-2').position} />
             {showTestimonial && <Review />}
             {showNewInInstagram && <SocialMedia />}
 
-            <CTA image={ctaImage} showNewInInstagram={showNewInInstagram} />
+            <CTA image={ctaImage} position={assetImage('home-3').position} showNewInInstagram={showNewInInstagram} />
         </>
     )
 }

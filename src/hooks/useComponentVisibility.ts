@@ -7,6 +7,8 @@ export interface ComponentVisibility {
     about_temukan_kami: boolean
     reserve_watch_text_section: boolean
     footer_store_location: boolean
+    /** Global default for the SOLD label on out-of-stock product cards (twc-component-selector 1.1.0+) */
+    show_sold_label?: boolean
 }
 
 const fetchComponentVisibility = async (): Promise<ComponentVisibility> => {

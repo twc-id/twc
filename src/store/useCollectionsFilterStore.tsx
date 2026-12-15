@@ -15,6 +15,8 @@ export interface FilterOptions {
         max?: string
     }
     sortBy: SortByOption
+    /** Freetext keyword (nickname, model, reference number) */
+    search: string
 }
 
 interface CollectionsFilterStore {
@@ -31,7 +33,8 @@ const defaultFilters: FilterOptions = {
     condition: [],
     gender: [],
     priceRange: {},
-    sortBy: 'default'
+    sortBy: 'default',
+    search: ''
 }
 
 const useCollectionsFilterStoreBase = create<CollectionsFilterStore>()(
@@ -80,6 +83,7 @@ const useCollectionsFilterStoreBase = create<CollectionsFilterStore>()(
                 if (filters.gender.length > 0) count += filters.gender.length
                 if (filters.priceRange.min || filters.priceRange.max) count += 1
                 if (filters.sortBy !== 'default') count += 1
+                if (filters.search?.trim()) count += 1
 
                 return count
             }

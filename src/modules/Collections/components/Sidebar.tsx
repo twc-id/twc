@@ -9,6 +9,7 @@ import useCollectionsFilterStore from '@store/useCollectionsFilterStore'
 import { decodeHtml, sanitizeHtml } from '@utils/html'
 import debounce from 'lodash/debounce'
 import { useRouter } from 'next/router'
+import { useTranslation } from 'next-i18next'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useCollapse } from 'react-collapsed'
 
@@ -68,6 +69,32 @@ const Sidebar: React.FC<SidebarProps> = ({ products, brandOptions = [], brandLoa
     const setFilter = useCollectionsFilterStore.useSetFilter()
 
     const router = useRouter()
+    const { t } = useTranslation('common')
+
+    // Freetext search (nickname, model, reference number)
+    const [localSearch, setLocalSearch] = useState<string>(filters.search ?? '')
+
+    useEffect(() => {
+        setLocalSearch(filters.search ?? '')
+    }, [filters.search])
+
+    const applySearch = useMemo(
+        () =>
+            debounce((value: string) => {
+                const term = value.trim()
+                setFilter('search', term)
+                if (term) {
+                    trackEvent(GA_EVENTS.FILTER_SELECTED, {
+                        'Button Location': 'Our Collections',
+                        'Button Page': 'Our Collections',
+                        'Button Title': `Search: ${term}`
+                    })
+                }
+            }, 600),
+        [setFilter]
+    )
+
+    useEffect(() => () => applySearch.cancel(), [applySearch])
 
     const metaData = [
         {
@@ -225,6 +252,10 @@ const Sidebar: React.FC<SidebarProps> = ({ products, brandOptions = [], brandLoa
         // sortBy
         if (filters.sortBy && filters.sortBy !== 'default') q.sortBy = filters.sortBy
         else delete q.sortBy
+
+        // freetext search keyword
+        if (filters.search?.trim()) q.search = filters.search.trim()
+        else delete q.search
 
         // replace without navigation
         router.replace({ pathname: router.pathname, query: q }, undefined, { shallow: true, scroll: false })
@@ -484,6 +515,44 @@ const Sidebar: React.FC<SidebarProps> = ({ products, brandOptions = [], brandLoa
 
     return (
         <div className='scrollbar-none hidden w-full flex-col gap-5 xl:flex xl:max-h-[calc(100dvh-130px)] xl:min-w-[270px] xl:max-w-[270px] xl:gap-6 xl:overflow-y-auto'>
+            <form
+                className='px-4'
+                role='search'
+                onSubmit={(e) => {
+                    e.preventDefault()
+                    applySearch(localSearch)
+                    applySearch.flush()
+                }}
+            >
+                <Input
+                    name='collections-search'
+                    className='h-[42px] px-3'
+                    inputClassName='xl:text-paragraph-8-desktop text-paragraph-8-mobile'
+                    placeholder={t('search.placeholder')}
+                    value={localSearch}
+                    onChange={(value) => {
+                        setLocalSearch(value)
+                        applySearch(value)
+                    }}
+                    prefix={<Icons icon='Search' width={16} height={16} className='text-grey-200' />}
+                    suffix={
+                        localSearch ? (
+                            <button
+                                type='button'
+                                aria-label='Clear search'
+                                onClick={() => {
+                                    setLocalSearch('')
+                                    applySearch.cancel()
+                                    setFilter('search', '')
+                                }}
+                                className='text-grey-200 hover:text-grey-black flex items-center justify-center focus:outline-none'
+                            >
+                                <Icons icon='XClose' width={16} height={16} />
+                            </button>
+                        ) : undefined
+                    }
+                />
+            </form>
             {metaData.map((item) => (
                 <Collapse
                     key={item.key}

@@ -1,6 +1,7 @@
 import Seo from '@components/Seo'
 import ShareButton from '@components/ShareButton'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { useProductPrice } from '@hooks/useProduct'
 import CTADetail from '@modules/Collections/components/CTADetail'
 import DetailItem from '@modules/Collections/components/DetailItem'
@@ -17,13 +18,14 @@ const Detail: React.FC<PageProps> = ({ product, priceHistory }) => {
     // Use the product price hook instead of manual fetching
     const { data: productPrice } = useProductPrice(product?.id)
     const { assets } = useAssets()
+    const assetImage = useAssetImage(assets)
     const setCurrentProduct = useProductStore((s) => s.setCurrentProduct)
 
     useEffect(() => {
         setCurrentProduct(product)
         return () => setCurrentProduct(null)
     }, [product, setCurrentProduct])
-    const imageCta = assets?.find((asset) => asset.name === 'product-detail-1')?.media?.url
+    const imageCta = assetImage('product-detail-1').url
 
     const title = `${product?.brands?.[0]?.name} - ${product?.name}`
     const titleCapitalized = title
@@ -37,7 +39,7 @@ const Detail: React.FC<PageProps> = ({ product, priceHistory }) => {
             <Seo title={titleCapitalized} description={titleCapitalized} />
             <DetailItem product={product} priceHistory={priceHistory} productPrice={productPrice} />
             <Suggestion products={product} />
-            <CTADetail image={imageCta} />
+            <CTADetail image={imageCta} position={assetImage('product-detail-1').position} />
             <ShareButton
                 offsetBottom
                 pageName='Product details'

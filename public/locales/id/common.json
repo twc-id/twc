@@ -18,6 +18,7 @@
     "sold_out": "Sold Out",
     "sold": "Sold",
     "ask_price": "Tanya Harga Jam Ini",
+    "price_on_request": "Price on Request",
     "watch": "Jam",
     "item": "Item",
     "accessories": "Aksesoris",
@@ -36,5 +37,16 @@
     },
     "search_result": "Hasil Pencarian",
     "suggestion": "Saran",
-    "see_more": "Lihat Lebih Banyak"
+    "see_more": "Lihat Lebih Banyak",
+    "search": {
+        "see_all": "Lihat semua hasil untuk “{{query}}”",
+        "label": "Cari",
+        "placeholder": "Nickname, model atau nomor referensi",
+        "not_found": "Kami tidak menemukan hasil untuk “{{query}}”",
+        "recommendation": "Mungkin Anda tertarik",
+        "specific_cta": "Mencari tipe jam yang spesifik? Hubungi kami di <wa>{{phone}}</wa> untuk kami bantu carikan dengan harga yang terbaik.",
+        "service_title": "Mencari layanan servis jam?",
+        "service_description": "Overhaul, reparasi, resize, dan lainnya — ditangani oleh spesialis kami.",
+        "service_cta": "Lihat Watch Services"
+    }
 }

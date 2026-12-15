@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { Trans, useTranslation } from 'next-i18next'
 import React from 'react'
 
-const Hero = ({ image }: { image?: string }) => {
+const Hero = ({ image, position }: { image?: string; position?: string }) => {
     const { t } = useTranslation('collection')
 
     return (
@@ -12,7 +12,8 @@ const Hero = ({ image }: { image?: string }) => {
             style={{
                 backgroundImage: `radial-gradient(97.37% 97.37% at 77.39% 40.5%, rgba(1, 1, 1, 0) 0%, #010101 100%), url('${image}')`,
                 backgroundSize: 'cover',
-                backgroundPosition: 'center',
+                // first layer = gradient, second = image (focal point from Media Assets)
+                backgroundPosition: `center, ${position ?? 'center'}`,
                 backgroundRepeat: 'no-repeat'
             }}
         >

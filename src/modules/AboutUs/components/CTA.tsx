@@ -10,7 +10,7 @@ import { useRouter } from 'next/router'
 import { Trans, useTranslation } from 'next-i18next'
 import React from 'react'
 
-const CTA = ({ image, showTemukanKami }: { image?: string; showTemukanKami: boolean }) => {
+const CTA = ({ image, position, showTemukanKami }: { image?: string; position?: string; showTemukanKami: boolean }) => {
     const { t } = useTranslation('about')
     const router = useRouter()
     const locationMatch = listLocation.find((loc) => {
@@ -77,7 +77,7 @@ const CTA = ({ image, showTemukanKami }: { image?: string; showTemukanKami: bool
                             height={0}
                             sizes='100vw'
                             className='h-full w-auto'
-                            style={{ objectFit: 'cover' }}
+                            style={{ objectFit: 'cover', objectPosition: position }}
                         />
 
                         <div

@@ -2,6 +2,7 @@ import Container from '@components/Container'
 import Seo from '@components/Seo'
 import { Article as ArticleType, useRelatedArticles } from '@hooks/useArticle'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { WooCommerce } from '@lib/api'
 import ArticleCTA from '@modules/Article/components/ArticleCTA'
 import RelatedArticles from '@modules/Article/components/RelatedArticles'
@@ -27,7 +28,8 @@ const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({ article }) => {
     const [isLoading, setIsLoading] = useState(false)
     const isMobile = useMediaQuery({ maxWidth: 1279 })
     const { assets } = useAssets()
-    const ctaImage = assets?.find((asset) => asset.name === 'article-1')?.media.url
+    const assetImage = useAssetImage(assets)
+    const ctaImage = assetImage('article-1').url
 
     const fetchDefaultSuggestions = async () => {
         try {

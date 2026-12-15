@@ -6,7 +6,15 @@ import Image from 'next/image'
 import { Trans, useTranslation } from 'next-i18next'
 import React from 'react'
 
-const CTA = ({ image, showNewInInstagram }: { image?: string; showNewInInstagram: boolean }) => {
+const CTA = ({
+    image,
+    position,
+    showNewInInstagram
+}: {
+    image?: string
+    position?: string
+    showNewInInstagram: boolean
+}) => {
     const { t } = useTranslation('home')
     return (
         <section
@@ -60,7 +68,7 @@ const CTA = ({ image, showNewInInstagram }: { image?: string; showNewInInstagram
                             height={0}
                             sizes='100vw'
                             className='h-full w-auto'
-                            style={{ objectFit: 'cover' }}
+                            style={{ objectFit: 'cover', objectPosition: position }}
                         />
                         <div
                             className='absolute inset-0'

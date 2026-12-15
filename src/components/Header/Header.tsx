@@ -2,22 +2,25 @@
 import Breadcrumb from '@components/Breadcrumb'
 import Container from '@components/Container'
 import Input from '@components/forms/Input'
-import CTA from '@components/Header/CTA'
 import Icons from '@components/Icon'
 import UnstyledLink from '@components/links/UnstyledLink'
+import ProductCardPrice from '@components/ProductCardPrice'
+import SearchEmptyState from '@components/Search/SearchEmptyState'
+import ServiceSuggestion from '@components/Search/ServiceSuggestion'
 import listLocation from '@constant/location'
 import { useTheme } from '@contexts/ThemeContext'
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { WooCommerce } from '@lib/api'
 import classNames from '@lib/classnames'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
 import useProductStore from '@store/useProductStore'
-import { formatRupiah } from '@utils/currency'
 import debounce from '@utils/debounce'
 import { decodeHtml, sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
+import { isServiceQuery } from '@utils/search'
 import Fuse from 'fuse.js'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -312,11 +315,11 @@ const Headers = () => {
     const { setIsDarkSection } = useTheme()
     const currentProduct = useProductStore((s) => s.currentProduct)
     const { assets } = useAssets()
-    const brandImage = assets?.find((asset) => asset.name === 'header-1')?.media.url
-    const availabitlyImage = assets?.find((asset) => asset.name === 'header-2')?.media.url
-    const conditionImage = assets?.find((asset) => asset.name === 'header-3')?.media.url
-    const accessoriesImage = assets?.find((asset) => asset.name === 'header-4')?.media.url
-    const ctaImage = assets?.find((asset) => asset.name === 'header-5')?.media.url
+    const assetImage = useAssetImage(assets)
+    const brandImage = assetImage('header-1').url
+    const availabitlyImage = assetImage('header-2').url
+    const conditionImage = assetImage('header-3').url
+    const accessoriesImage = assetImage('header-4').url
 
     // Use ref to track scroll position to avoid stale closure issues
     const lastScrollYRef = useRef(0)
@@ -372,11 +375,14 @@ const Headers = () => {
 
                     try {
                         setIsSearching(true)
-                        // First, try exact search
+                        // First, try exact search. `products/by-meta?search=` matches every word against
+                        // title, excerpt, brand name, reference, series, model, listing code and SKU,
+                        // and category=15 keeps accessories out of the watch suggestions.
                         const response = await WooCommerce.get(
-                            `product-search?term=${encodeURIComponent(query)}&per_page=8`
+                            `products/by-meta?search=${encodeURIComponent(query.trim())}&category=15&per_page=8`
                         )
-                        const exactResults = response.data || []
+                        const payload = response.data?.data || response.data
+                        const exactResults = Array.isArray(payload) ? payload : []
 
                         if (exactResults.length > 0) {
                             // Found exact match
@@ -428,6 +434,26 @@ const Headers = () => {
     const handleSearchChange = (value: string) => {
         setSearchQuery(value)
         debouncedSearch(value)
+    }
+
+    const closeSearch = () => {
+        setIsSearchOpen(false)
+        setSearchQuery('')
+        setSearchResults([])
+        setCorrectedQuery('')
+    }
+
+    // Enter / "See all results" → Our Collections with the keyword applied as a filter
+    const goToSearchResults = () => {
+        const term = searchQuery.trim()
+        if (!term) return
+        trackEvent(GA_EVENTS.FILTER_SELECTED, {
+            'Button Title': `Search: ${term}`,
+            'Button Location': 'Search',
+            'Button Page': 'Search Page'
+        })
+        closeSearch()
+        router.push({ pathname: '/collections', query: { search: term } })
     }
 
     const fetchBrands = async () => {
@@ -580,6 +606,13 @@ const Headers = () => {
             setIsMenuOpen(false)
             setHoveredMenuItem(null)
             setSelectedSubMenuItem(null)
+            // Also close the search overlay: Layout's capture-phase hash-link handler stops
+            // propagation, so onClick handlers on hash links inside the overlay never run
+            // (e.g. the "Watch Services" shortcut → /#service).
+            setIsSearchOpen(false)
+            setSearchQuery('')
+            setSearchResults([])
+            setCorrectedQuery('')
             // Immediately restore body overflow
             document.body.style.overflow = ''
             document.body.style.paddingRight = ''
@@ -913,8 +946,8 @@ const Headers = () => {
                             >
                                 {hoveredMenuItem?.subMenu && (
                                     <div className='space-y-8 xl:space-y-0'>
-                                        {/* Breadcrumb + See all Watches - Mobile Only */}
-                                        <div className='flex items-center justify-between lg:hidden'>
+                                        {/* Breadcrumb - Mobile Only */}
+                                        <div className='flex items-center lg:hidden'>
                                             <Breadcrumb
                                                 items={[{ title: 'Home', href: '/' }, { title: hoveredMenuItem.label }]}
                                                 breakpoint='Mobile'
@@ -922,21 +955,6 @@ const Headers = () => {
                                                 navigationClassName='text-button-5-mobile capitalize'
                                                 lastItemClassName='text-button-5-mobile capitalize'
                                             />
-                                            <UnstyledLink
-                                                href='/collections'
-                                                className='text-button-4-mobile hover:text-grey-white text-grey-200 flex items-center gap-1'
-                                                onClick={() => {
-                                                    setIsMenuOpen(false)
-                                                    trackEvent(GA_EVENTS.FILTER_SELECTED, {
-                                                        'Button Location': 'Menu Our Collections',
-                                                        'Button Page': 'Menu page',
-                                                        'Button Title': 'See all watches'
-                                                    })
-                                                }}
-                                            >
-                                                See all Watches
-                                                <Icons icon='ChevronRight' width={12} height={12} />
-                                            </UnstyledLink>
                                         </div>
 
                                         {/* Desktop: BRAND Section - Full Width Image + Items Below */}
@@ -1000,71 +1018,55 @@ const Headers = () => {
                                             )}
                                         </div>
 
-                                        {/* Mobile: SubMenu Categories */}
-                                        <div className='grid grid-cols-2 gap-5 xl:hidden'>
-                                            {hoveredMenuItem.subMenu.map((subItem) => {
-                                                const img =
-                                                    subMenuImages[subItem.label.toLocaleUpperCase()] ||
-                                                    subMenuImages['ACCESSORIES']
+                                        {/* Mobile: SubMenu Categories (text only, no images) */}
+                                        <div className='animate-slide-in-left flex flex-col space-y-4 xl:hidden'>
+                                            <UnstyledLink
+                                                href='/collections'
+                                                className='text-grey-200 hover:text-grey-white text-button-1-mobile w-full text-left transition-colors'
+                                                onClick={() => {
+                                                    setIsMenuOpen(false)
+                                                    trackEvent(GA_EVENTS.FILTER_SELECTED, {
+                                                        'Button Location': 'Menu Our Collections',
+                                                        'Button Page': 'Menu page',
+                                                        'Button Title': 'See all watches'
+                                                    })
+                                                }}
+                                            >
+                                                See all watches
+                                            </UnstyledLink>
 
-                                                // On mobile, Accessories should navigate directly
-                                                if (subItem.label === 'Accessories') {
-                                                    return (
-                                                        <UnstyledLink
-                                                            key={subItem.label}
-                                                            href={subItem.href || '/collections?tab=accessories'}
-                                                            className='group flex w-full cursor-pointer flex-col gap-4'
-                                                            onClick={() => {
-                                                                setIsMenuOpen(false)
-                                                                trackEvent(GA_EVENTS.FILTER_SELECTED, {
-                                                                    'Button Location': 'Menu Our Collections',
-                                                                    'Button Page': 'Menu page',
-                                                                    'Button Title': 'See all accessories'
-                                                                })
-                                                            }}
-                                                        >
-                                                            <div className='h-[218px] w-full overflow-hidden'>
-                                                                <Image
-                                                                    src={img}
-                                                                    alt={subItem.label}
-                                                                    width={0}
-                                                                    height={0}
-                                                                    sizes='100vw'
-                                                                    className='h-auto min-h-[218px] w-full object-cover transition-transform group-active:scale-105'
-                                                                />
-                                                            </div>
-                                                            <h3 className='text-paragraph-8-mobile text-grey-200 text-left'>
-                                                                See All Accessories
-                                                            </h3>
-                                                        </UnstyledLink>
-                                                    )
-                                                }
-
-                                                return (
+                                            {hoveredMenuItem.subMenu
+                                                .filter((subItem) => subItem.label !== 'Accessories')
+                                                .map((subItem) => (
                                                     <button
                                                         key={subItem.label}
                                                         type='button'
-                                                        className=' group flex w-full cursor-pointer flex-col gap-4 outline-none'
+                                                        className='text-grey-200 hover:text-grey-white flex w-full items-center justify-between gap-4 text-left outline-none transition-colors'
                                                         onClick={() => setSelectedSubMenuItem(subItem)}
                                                     >
-                                                        <div className='h-[218px] w-full overflow-hidden'>
-                                                            <Image
-                                                                src={img}
-                                                                alt={subItem.label}
-                                                                width={0}
-                                                                height={0}
-                                                                sizes='100vw'
-                                                                className='h-auto min-h-[218px] w-full object-cover transition-transform group-active:scale-105'
-                                                            />
-                                                        </div>
-                                                        <h3 className='text-paragraph-8-mobile text-grey-200 text-left'>
-                                                            By{' '}
-                                                            {subItem.label.charAt(0) +
-                                                                subItem.label.slice(1).toLowerCase()}
-                                                        </h3>
+                                                        <span className='text-button-1-mobile'>By {subItem.label}</span>
+                                                        <Icons icon='ChevronRight' width={16} height={16} />
                                                     </button>
-                                                )
-                                            })}
+                                                ))}
+
+                                            {hoveredMenuItem.subMenu.some(
+                                                (subItem) => subItem.label === 'Accessories'
+                                            ) && (
+                                                <UnstyledLink
+                                                    href='/collections?tab=accessories'
+                                                    className='text-grey-200 hover:text-grey-white text-button-1-mobile w-full text-left transition-colors'
+                                                    onClick={() => {
+                                                        setIsMenuOpen(false)
+                                                        trackEvent(GA_EVENTS.FILTER_SELECTED, {
+                                                            'Button Location': 'Menu Our Collections',
+                                                            'Button Page': 'Menu page',
+                                                            'Button Title': 'See all accessories'
+                                                        })
+                                                    }}
+                                                >
+                                                    See all accessories
+                                                </UnstyledLink>
+                                            )}
                                         </div>
 
                                         {/* Desktop: AVAILABILITY & CONDITIONS Section - Side by Side */}
@@ -1078,6 +1080,7 @@ const Headers = () => {
                                                             alt='Availability'
                                                             width={160}
                                                             height={107}
+                                                            className='h-full w-full object-cover'
                                                         />
                                                     </div>
                                                     <div>
@@ -1126,6 +1129,7 @@ const Headers = () => {
                                                             alt='Conditions'
                                                             width={160}
                                                             height={107}
+                                                            className='h-full w-full object-cover'
                                                         />
                                                     </div>
                                                     <div>
@@ -1142,7 +1146,7 @@ const Headers = () => {
                                                                             item === 'Brand New'
                                                                                 ? '/collections?condition=brand-new'
                                                                                 : item === 'Pre-Owned'
-                                                                                ? '/collections?condition=pre-owned-very-good'
+                                                                                ? '/collections?condition=pre-owned'
                                                                                 : '#'
                                                                         }
                                                                         className='text-button-4-desktop text-grey-200 hover:text-grey-100 block text-left'
@@ -1174,6 +1178,7 @@ const Headers = () => {
                                                             alt='Accessories'
                                                             width={160}
                                                             height={107}
+                                                            className='h-full w-full object-cover'
                                                         />
                                                     </div>
                                                     <div className='w-[75px]'>
@@ -1263,7 +1268,7 @@ const Headers = () => {
                                                                 item === 'Brand New'
                                                                 ? '/collections?condition=brand-new'
                                                                 : item === 'Pre-Owned'
-                                                                ? '/collections?condition=pre-owned-very-good'
+                                                                ? '/collections?condition=pre-owned'
                                                                 : '#'
                                                         }
                                                         className='text-button-1-mobile text-grey-200 block text-left transition-colors'
@@ -1322,7 +1327,7 @@ const Headers = () => {
                     <div className='min-h-screen w-full bg-white pb-10'>
                         <div className='py-6' onClick={(e) => e.stopPropagation()}>
                             <Container className='flex flex-col gap-10'>
-                                <Form form={form}>
+                                <Form form={form} onFinish={goToSearchResults}>
                                     <Field name='search'>
                                         <Input
                                             className='!rounded-none !border-x-0 !border-t-0'
@@ -1338,13 +1343,13 @@ const Headers = () => {
                                     <h4 className='xl:text-paragraph-6-desktop text-paragraph-6-mobile text-grey-200'>
                                         {searchQuery ? t('common:search_result') : t('common:suggestion')}
                                     </h4>
-                                    {/* Typo correction message */}
-                                    {correctedQuery && searchQuery && (
-                                        <p className='text-grey-200 xl:text-paragraph-6-desktop text-paragraph-6-mobile text-center'>
-                                            We couldn't find a match for "
-                                            <span className='font-semibold'>{searchQuery}</span>", but we show results
-                                            of "<span className='font-semibold'>{correctedQuery}</span>" below
-                                        </p>
+                                    {/* Watch Services shortcut for service-related keywords */}
+                                    {isServiceQuery(searchQuery) && (
+                                        <ServiceSuggestion
+                                            query={searchQuery}
+                                            location='Search'
+                                            onNavigate={closeSearch}
+                                        />
                                     )}
                                     <div className='h-full w-full'>
                                         {isSearching ? (
@@ -1359,59 +1364,69 @@ const Headers = () => {
                                                     </div>
                                                 ))}
                                             </div>
+                                        ) : searchQuery && (correctedQuery || searchResults.length === 0) ? (
+                                            // No exact match: fuzzy matches (max 1 row) or curated
+                                            // recommendations + WhatsApp help text
+                                            <SearchEmptyState
+                                                query={searchQuery.trim()}
+                                                products={correctedQuery ? searchResults : []}
+                                                location='Search'
+                                                onNavigate={closeSearch}
+                                            />
                                         ) : searchResults.length > 0 ? (
-                                            <div className='grid grid-cols-2 gap-6 md:grid-cols-4'>
-                                                {searchResults.map((product) => (
-                                                    <UnstyledLink
-                                                        key={product.id}
-                                                        href={`/collections/${product.slug}`}
-                                                        className='cursor-pointer text-center'
-                                                        onClick={() => {
-                                                            setIsSearchOpen(false)
-                                                            setSearchQuery('')
-                                                            setSearchResults([])
-                                                            setCorrectedQuery('')
+                                            <div className='flex flex-col gap-8'>
+                                                <div className='grid grid-cols-2 gap-6 md:grid-cols-4'>
+                                                    {searchResults.map((product) => (
+                                                        <UnstyledLink
+                                                            key={product.id}
+                                                            href={`/collections/${product.slug}`}
+                                                            className='cursor-pointer text-center'
+                                                            onClick={() => {
+                                                                setIsSearchOpen(false)
+                                                                setSearchQuery('')
+                                                                setSearchResults([])
+                                                                setCorrectedQuery('')
 
-                                                            if (isWatch) {
-                                                                trackEvent(GA_EVENTS.INTEREST_WATCH_DETAILS, {
-                                                                    'Button Title': product.name,
-                                                                    'Button Location': 'Search',
-                                                                    'Button Page': 'Search Page'
-                                                                })
-                                                            } else {
-                                                                trackEvent(GA_EVENTS.INTEREST_ACCESSORIES_DETAILS, {
-                                                                    'Button Title': product.name,
-                                                                    'Button Location': 'Search',
-                                                                    'Button Page': 'Search Page'
-                                                                })
-                                                            }
-                                                        }}
-                                                    >
-                                                        <div className='relative flex flex-col items-center gap-1 overflow-hidden xl:gap-12'>
-                                                            <div className='mb-3 h-[168px] w-[168px] overflow-hidden xl:h-[309px] xl:w-[309px]'>
-                                                                <Image
-                                                                    src={
-                                                                        product.images[0]?.src ||
-                                                                        'https://placehold.co/309x309/png?text=TWC'
-                                                                    }
-                                                                    alt={product.name}
-                                                                    width={isMobile ? 168 : 309}
-                                                                    height={isMobile ? 168 : 309}
-                                                                    className='h-full w-full object-contain'
-                                                                />
-                                                            </div>
-                                                            {product.stock_status === 'onbackorder' && (
-                                                                <div className='bg-grey-black absolute left-2 top-2 px-3 pb-1'>
-                                                                    <span className='text-grey-white xl:text-paragraph-12-desktop text-paragraph-12-mobile !leading-none'>
-                                                                        Reservable
-                                                                    </span>
+                                                                if (isWatch) {
+                                                                    trackEvent(GA_EVENTS.INTEREST_WATCH_DETAILS, {
+                                                                        'Button Title': product.name,
+                                                                        'Button Location': 'Search',
+                                                                        'Button Page': 'Search Page'
+                                                                    })
+                                                                } else {
+                                                                    trackEvent(GA_EVENTS.INTEREST_ACCESSORIES_DETAILS, {
+                                                                        'Button Title': product.name,
+                                                                        'Button Location': 'Search',
+                                                                        'Button Page': 'Search Page'
+                                                                    })
+                                                                }
+                                                            }}
+                                                        >
+                                                            <div className='relative flex flex-col items-center gap-1 overflow-hidden xl:gap-12'>
+                                                                <div className='mb-3 h-[168px] w-[168px] overflow-hidden xl:h-[309px] xl:w-[309px]'>
+                                                                    <Image
+                                                                        src={
+                                                                            product.images[0]?.src ||
+                                                                            'https://placehold.co/309x309/png?text=TWC'
+                                                                        }
+                                                                        alt={product.name}
+                                                                        width={isMobile ? 168 : 309}
+                                                                        height={isMobile ? 168 : 309}
+                                                                        className='h-full w-full object-contain'
+                                                                    />
                                                                 </div>
-                                                            )}
-                                                            <div className='flex flex-col gap-1 text-center'>
-                                                                <p
-                                                                    className='xl:text-paragraph-9-desktop text-paragraph-9-mobile text-grey-200 uppercase'
-                                                                    dangerouslySetInnerHTML={{
-                                                                        __html: sanitizeHtml(`
+                                                                {product.stock_status === 'onbackorder' && (
+                                                                    <div className='bg-grey-black absolute left-2 top-2 px-3 pb-1'>
+                                                                        <span className='text-grey-white xl:text-paragraph-12-desktop text-paragraph-12-mobile !leading-none'>
+                                                                            Reservable
+                                                                        </span>
+                                                                    </div>
+                                                                )}
+                                                                <div className='flex flex-col gap-1 text-center'>
+                                                                    <p
+                                                                        className='xl:text-paragraph-9-desktop text-paragraph-9-mobile text-grey-200 uppercase'
+                                                                        dangerouslySetInnerHTML={{
+                                                                            __html: sanitizeHtml(`
                                                                         ${product?.brands?.[0]?.name || ''}
                                                                         ${
                                                                             product?.meta_data?.find(
@@ -1426,42 +1441,44 @@ const Headers = () => {
                                                                                 : ''
                                                                         }
                                                                         `)
-                                                                    }}
-                                                                />
+                                                                        }}
+                                                                    />
 
-                                                                <h4
-                                                                    className='xl:text-subheading-5-desktop text-subheading-5-mobile text-grey-black'
-                                                                    dangerouslySetInnerHTML={{
-                                                                        __html: sanitizeHtml(product.name)
-                                                                    }}
-                                                                />
+                                                                    <h4
+                                                                        className='xl:text-subheading-5-desktop text-subheading-5-mobile text-grey-black'
+                                                                        dangerouslySetInnerHTML={{
+                                                                            __html: sanitizeHtml(product.name)
+                                                                        }}
+                                                                    />
 
-                                                                {(() => {
-                                                                    const label = getProductStatusLine(product)
-                                                                    return label ? (
-                                                                        <p className='xl:text-paragraph-10-desktop text-paragraph-10-mobile text-grey-500'>
-                                                                            {label}
-                                                                        </p>
-                                                                    ) : null
-                                                                })()}
+                                                                    {(() => {
+                                                                        const label = getProductStatusLine(product)
+                                                                        return label ? (
+                                                                            <p className='xl:text-paragraph-10-desktop text-paragraph-10-mobile text-grey-500'>
+                                                                                {label}
+                                                                            </p>
+                                                                        ) : null
+                                                                    })()}
 
-                                                                {product.stock_status === 'instock' &&
-                                                                    product.price !== '' && (
-                                                                        <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'>
-                                                                            {formatRupiah(product.price)}
-                                                                        </p>
-                                                                    )}
+                                                                    <ProductCardPrice
+                                                                        product={product}
+                                                                        className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'
+                                                                    />
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    </UnstyledLink>
-                                                ))}
-                                            </div>
-                                        ) : searchQuery ? (
-                                            <div className='flex flex-col gap-6'>
-                                                <div className='text-grey-200 xl:text-paragraph-6-desktop text-paragraph-6-mobile text-center'>
-                                                    {t('common:header.empty_search')}
+                                                        </UnstyledLink>
+                                                    ))}
                                                 </div>
-                                                <CTA image={ctaImage} />
+                                                {searchQuery.trim() && (
+                                                    <button
+                                                        type='button'
+                                                        onClick={goToSearchResults}
+                                                        className='xl:text-button-3-desktop text-button-3-mobile text-grey-black mx-auto flex items-center gap-1 uppercase hover:opacity-70'
+                                                    >
+                                                        {t('common:search.see_all', { query: searchQuery.trim() })}
+                                                        <Icons icon='ChevronRight' width={16} height={16} />
+                                                    </button>
+                                                )}
                                             </div>
                                         ) : null}
                                     </div>

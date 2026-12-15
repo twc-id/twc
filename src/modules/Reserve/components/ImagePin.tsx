@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import React from 'react'
 
-const ImagePin = ({ image }: { image?: string }) => {
+const ImagePin = ({ image, position }: { image?: string; position?: string }) => {
     return (
         <section className='relative z-0 -mb-[300px] xl:-mb-[560px]'>
             <div className='sticky top-0 z-0 h-[300px] w-full xl:h-[560px]'>
@@ -11,6 +11,7 @@ const ImagePin = ({ image }: { image?: string }) => {
                     alt='The Watch Collections'
                     fill
                     className='object-cover'
+                    style={position ? { objectPosition: position } : undefined}
                     unoptimized
                 />
             </div>

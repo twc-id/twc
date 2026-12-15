@@ -5,6 +5,12 @@
 
 const WHATSAPP_PHONE_NUMBER = '628121396688'
 
+/** Human-readable WhatsApp number, e.g. "+62 812-1396-688" */
+export const WHATSAPP_DISPLAY_NUMBER = `+${WHATSAPP_PHONE_NUMBER.slice(0, 2)} ${WHATSAPP_PHONE_NUMBER.slice(
+    2,
+    5
+)}-${WHATSAPP_PHONE_NUMBER.slice(5, 9)}-${WHATSAPP_PHONE_NUMBER.slice(9)}`
+
 export const WhatsAppTemplates = {
     // 🏠 Home Page – Timepiece Service
     timepieceService:
@@ -52,6 +58,10 @@ export const WhatsAppTemplates = {
     // 🧭 Navigation Bar – CTA (Empty State / General Contact)
     navigation:
         'Hello TWC Team, I would like to get in touch and learn more about your watches and services. Thank you.',
+
+    // 🔍 Search – no exact match for a keyword
+    searchNotFound: (query: string) =>
+        `Hello TWC Team, I'm looking for a specific watch: ${query}. Could you please help me find it at the best price? Thank you.`,
 
     // 📅 Footer – Book an Appointment
     bookAppointment:

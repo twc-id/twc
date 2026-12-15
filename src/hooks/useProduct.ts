@@ -148,7 +148,7 @@ export const buildProductFiltersQuery = (filters: ProductFilters) => {
     // Condition
     if (filters.condition && filters.condition.length > 0) {
         if (filters.condition.includes('brand-new')) {
-            metaArr.push({ key: 'is_new', value: '1' })
+            metaArr.push({ key: 'basic-info-status', value: 'Brand New' })
             useMetaEndpoint = true
         }
 

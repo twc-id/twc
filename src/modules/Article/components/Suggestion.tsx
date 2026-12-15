@@ -1,4 +1,4 @@
-import { formatRupiah } from '@utils/currency'
+import ProductCardPrice from '@components/ProductCardPrice'
 import { sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
 import Image from 'next/image'
@@ -77,11 +77,10 @@ const Suggestion = ({ products, isLoading }: SuggestionProps) => {
                                             </p>
                                         ) : null
                                     })()}
-                                    {p.stock_status === 'instock' && p.price !== '' && (
-                                        <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'>
-                                            {formatRupiah(p.price)}
-                                        </p>
-                                    )}
+                                    <ProductCardPrice
+                                        product={p}
+                                        className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'
+                                    />
                                 </div>
                             </div>
                         </Link>

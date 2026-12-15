@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { useTranslation } from 'next-i18next'
 import React from 'react'
 
-const Journey = ({ image }: { image?: string }) => {
+const Journey = ({ image, position }: { image?: string; position?: string }) => {
     const { t } = useTranslation('about')
 
     return (
@@ -17,7 +17,7 @@ const Journey = ({ image }: { image?: string }) => {
                             width={736}
                             height={960}
                             className='h-full w-full object-cover'
-                            style={{ maxHeight: '960px' }}
+                            style={{ maxHeight: '960px', objectPosition: position }}
                         />
                     </div>
                     <div className='flex flex-col justify-center gap-6'>

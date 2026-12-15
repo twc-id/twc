@@ -1,5 +1,6 @@
 import Seo from '@components/Seo'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import Benefit from '@modules/Sell/components/Benefit'
 import Consign from '@modules/Sell/components/Consign'
 import CTA from '@modules/Sell/components/CTA'
@@ -13,23 +14,24 @@ import React from 'react'
 const Sell = () => {
     const { t } = useTranslation('sell')
     const { assets } = useAssets()
+    const assetImage = useAssetImage(assets)
 
-    const heroImage = assets?.find((asset) => asset.name === 'sell-1')?.media.url
-    const howToSellImage1 = assets?.find((asset) => asset.name === 'sell-2')?.media.url
-    const howToSellImage2 = assets?.find((asset) => asset.name === 'sell-3')?.media.url
-    const howToSellImage3 = assets?.find((asset) => asset.name === 'sell-4')?.media.url
-    const howToSellImage4 = assets?.find((asset) => asset.name === 'sell-5')?.media.url
-    const sellPin = assets?.find((asset) => asset.name === 'sell-6')?.media.url
-    const consignImage1 = assets?.find((asset) => asset.name === 'sell-7')?.media.url
-    const consignImage2 = assets?.find((asset) => asset.name === 'sell-8')?.media.url
-    const consignImage3 = assets?.find((asset) => asset.name === 'sell-9')?.media.url
-    const consignImage4 = assets?.find((asset) => asset.name === 'sell-10')?.media.url
-    const ctaImage = assets?.find((asset) => asset.name === 'sell-11')?.media.url
+    const heroImage = assetImage('sell-1').url
+    const howToSellImage1 = assetImage('sell-2').url
+    const howToSellImage2 = assetImage('sell-3').url
+    const howToSellImage3 = assetImage('sell-4').url
+    const howToSellImage4 = assetImage('sell-5').url
+    const sellPin = assetImage('sell-6').url
+    const consignImage1 = assetImage('sell-7').url
+    const consignImage2 = assetImage('sell-8').url
+    const consignImage3 = assetImage('sell-9').url
+    const consignImage4 = assetImage('sell-10').url
+    const ctaImage = assetImage('sell-11').url
 
     return (
         <>
             <Seo title={t('title')} />
-            <Hero image={heroImage} />
+            <Hero image={heroImage} position={assetImage('sell-1').position} />
             <WhiteSpace />
             <Benefit />
             <HowToSell
@@ -50,7 +52,7 @@ const Sell = () => {
                 }}
             />
             <Faq />
-            <CTA image={ctaImage} />
+            <CTA image={ctaImage} position={assetImage('sell-11').position} />
         </>
     )
 }

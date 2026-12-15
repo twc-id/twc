@@ -1,10 +1,10 @@
 import Container from '@components/Container'
 import UnstyledLink from '@components/links/UnstyledLink'
+import ProductCardPrice from '@components/ProductCardPrice'
 import listLocation from '@constant/location'
 import { useRelatedProducts } from '@hooks/useProduct'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
 import { trackEvent } from '@lib/ga'
-import { formatRupiah } from '@utils/currency'
 import { sanitizeHtml } from '@utils/html'
 import { getProductStatusLine } from '@utils/product'
 import Image from 'next/image'
@@ -117,11 +117,10 @@ const Suggestion = ({ products }: SuggestionProps) => {
                                                 </p>
                                             ) : null
                                         })()}
-                                        {p.stock_status === 'instock' && p.price !== '' && (
-                                            <p className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'>
-                                                {formatRupiah(p.price)}
-                                            </p>
-                                        )}
+                                        <ProductCardPrice
+                                            product={p}
+                                            className='xl:text-paragraph-5-desktop text-paragraph-5-mobile text-accent-price-dark'
+                                        />
                                     </div>
                                 </div>
                             </UnstyledLink>

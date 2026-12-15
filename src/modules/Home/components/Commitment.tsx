@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { useTranslation } from 'next-i18next'
 import React from 'react'
 
-const Commitment = ({ image }: { image?: string }) => {
+const Commitment = ({ image, position }: { image?: string; position?: string }) => {
     const { t } = useTranslation('home')
 
     return (
@@ -23,6 +23,7 @@ const Commitment = ({ image }: { image?: string }) => {
                     alt='commitment'
                     fill
                     className='h-[290px] object-cover object-bottom xl:h-[560px]'
+                    style={position ? { objectPosition: position } : undefined}
                 />
             </div>
             {/* Spacer gives sticky room. Negative margin-bottom on section pulls next
