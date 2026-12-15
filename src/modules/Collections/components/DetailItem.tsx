@@ -284,12 +284,12 @@ const DetailItem: React.FC<PageProps> = ({ product, priceHistory, productPrice }
         return router.pathname === loc.path
     })
 
-    // Read is_new once from product meta_data (0 = false, 1 = true)
-    const isNewMeta = (product?.meta_data || []).find((m: any) => String(m.key) === 'is_new')
-    const isNewFlag = typeof isNewMeta !== 'undefined' ? Number(isNewMeta.value) === 1 : undefined
-
     // Helper function to get meta value by key
     const getMetaValue = (key: string) => product?.meta_data?.find((m: any) => String(m.key) === key)?.value || ''
+
+    // Brand New is decided by the Status field. The legacy `is_new` meta is not kept in
+    // sync with Status in WordPress, so it is no longer used.
+    const isNewFlag = String(getMetaValue('basic-info-status')).trim().toLowerCase() === 'brand new'
 
     // Define the desired order for Basic Info (odd left, even right)
     const basicInfoOrder: Array<{ label: string; key?: string; valueFn?: () => string }> = [
@@ -319,7 +319,7 @@ const DetailItem: React.FC<PageProps> = ({ product, priceHistory, productPrice }
     // Hide Performance (price history) when product status is "reserveable"
     const isReservable = /reserv/i.test(String(getMetaValue('basic-info-status')))
 
-    // If product has explicit `is_new` flag, override the condition value
+    // Brand New (by Status): show the condition as "Brand New / Unworn"
     if (isNewFlag === true) {
         const conditionIdx = basicItems.findIndex((i) => i.label.toLowerCase() === 'condition')
         if (conditionIdx > -1) {
