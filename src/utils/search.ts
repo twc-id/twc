@@ -37,7 +37,7 @@ const getMeta = (product: any, key: string) =>
     String((product?.meta_data || []).find((m: any) => String(m.key) === key)?.value ?? '')
 
 const CONDITION_MATCHERS: Record<string, (p: any) => boolean> = {
-    'brand-new': (p) => getMeta(p, 'is_new') === '1',
+    'brand-new': (p) => getMeta(p, 'basic-info-status').toLowerCase() === 'brand new',
     'new-old-stock': (p) => getMeta(p, 'basic-info-status').toLowerCase() === 'new old stock',
     'pre-owned': (p) => getMeta(p, 'basic-info-status').toLowerCase() === 'pre-owned'
 }
