@@ -65,18 +65,19 @@ const Collections = () => {
 
     const fetchAllSearchResults = async (term: string): Promise<any[]> => {
         const perPage = 100
-        const base = `products?search=${encodeURIComponent(term)}&category=${categoryId}&per_page=${perPage}`
+        // by-meta `search` also matches reference, series, model, listing code and brand name
+        // (native `products?search=` only looks at title/content/SKU). Same default order.
+        const base = `products/by-meta?search=${encodeURIComponent(term)}&category=${categoryId}&per_page=${perPage}`
         const first = await WooCommerce.get(`${base}&page=1`)
-        let items: any[] = first.data || []
-        const totalPages =
-            parseInt(first.headers?.['x-wp-totalpages'] ?? first.headers?.['X-WP-TotalPages'] ?? '1', 10) || 1
+        let items: any[] = first.data?.data || []
+        const totalPages = parseInt(String(first.data?.pagination?.total_pages ?? '1'), 10) || 1
         if (totalPages > 1) {
             // Cap at 5 pages (500 products) to keep the payload sane
             const rest = await Promise.all(
                 Array.from({ length: Math.min(totalPages, 5) - 1 }, (_, i) => WooCommerce.get(`${base}&page=${i + 2}`))
             )
             rest.forEach((r) => {
-                items = items.concat(r.data || [])
+                items = items.concat(r.data?.data || [])
             })
         }
         return items
@@ -98,8 +99,8 @@ const Collections = () => {
             const perPage = isMobile ? 6 : 9
 
             if (searchTerm) {
-                // `products/by-meta` ignores `search`, so fetch native search results for the
-                // category and apply the remaining filters + sorting on the client.
+                // Fetch all search results for the category, then apply the remaining
+                // filters + sorting on the client.
                 const cacheKey = JSON.stringify({ searchTerm, categoryId, filters })
                 if (!append || searchCacheRef.current?.key !== cacheKey) {
                     const all = await fetchAllSearchResults(searchTerm)
