@@ -11,6 +11,7 @@ import listLocation from '@constant/location'
 import { useTheme } from '@contexts/ThemeContext'
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { WooCommerce } from '@lib/api'
 import classNames from '@lib/classnames'
 import { GA_EVENTS } from '@lib/constants/analyticsEvents'
@@ -314,10 +315,11 @@ const Headers = () => {
     const { setIsDarkSection } = useTheme()
     const currentProduct = useProductStore((s) => s.currentProduct)
     const { assets } = useAssets()
-    const brandImage = assets?.find((asset) => asset.name === 'header-1')?.media.url
-    const availabitlyImage = assets?.find((asset) => asset.name === 'header-2')?.media.url
-    const conditionImage = assets?.find((asset) => asset.name === 'header-3')?.media.url
-    const accessoriesImage = assets?.find((asset) => asset.name === 'header-4')?.media.url
+    const assetImage = useAssetImage(assets)
+    const brandImage = assetImage('header-1').url
+    const availabitlyImage = assetImage('header-2').url
+    const conditionImage = assetImage('header-3').url
+    const accessoriesImage = assetImage('header-4').url
 
     // Use ref to track scroll position to avoid stale closure issues
     const lastScrollYRef = useRef(0)
@@ -1078,6 +1080,7 @@ const Headers = () => {
                                                             alt='Availability'
                                                             width={160}
                                                             height={107}
+                                                            className='h-full w-full object-cover'
                                                         />
                                                     </div>
                                                     <div>
@@ -1126,6 +1129,7 @@ const Headers = () => {
                                                             alt='Conditions'
                                                             width={160}
                                                             height={107}
+                                                            className='h-full w-full object-cover'
                                                         />
                                                     </div>
                                                     <div>
@@ -1174,6 +1178,7 @@ const Headers = () => {
                                                             alt='Accessories'
                                                             width={160}
                                                             height={107}
+                                                            className='h-full w-full object-cover'
                                                         />
                                                     </div>
                                                     <div className='w-[75px]'>

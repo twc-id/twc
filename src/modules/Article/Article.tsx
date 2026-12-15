@@ -4,6 +4,7 @@ import Seo from '@components/Seo'
 import Tabs, { Tab } from '@components/Tabs'
 import { type Article, ArticleTag, useArticles } from '@hooks/useArticle'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import ArticleCTA from '@modules/Article/components/ArticleCTA'
 import ArticleHero from '@modules/Article/components/ArticleHero'
 import { useRouter } from 'next/router'
@@ -72,7 +73,9 @@ const Article: React.FC<ArticleProps> = ({ initialArticles, articleTags, page = 
     }, [selectedTagId, currentTagSlug, router.query.tag]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const { assets } = useAssets()
-    const ctaImage = assets?.find((asset) => asset.name === 'article-1')?.media.url
+
+    const assetImage = useAssetImage(assets)
+    const ctaImage = assetImage('article-1').url
 
     const perPage = 11
 

@@ -10,7 +10,7 @@ import { useRouter } from 'next/router'
 import { Trans, useTranslation } from 'next-i18next'
 import React from 'react'
 
-const CTA = ({ image }: { image?: string }) => {
+const CTA = ({ image, position }: { image?: string; position?: string }) => {
     const { t } = useTranslation('collection')
     const router = useRouter()
     const currentProduct = useProductStore((s) => s.currentProduct)
@@ -89,7 +89,7 @@ const CTA = ({ image }: { image?: string }) => {
                             height={0}
                             sizes='100vw'
                             className='h-full w-full'
-                            style={{ objectFit: 'cover' }}
+                            style={{ objectFit: 'cover', objectPosition: position }}
                         />
                         <div
                             className='absolute inset-0'

@@ -1,5 +1,6 @@
 import Seo from '@components/Seo'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { buildProductFiltersQuery, useProductBrands } from '@hooks/useProduct'
 import { WooCommerce } from '@lib/api'
 import CTA from '@modules/Collections/components/CTA'
@@ -24,6 +25,7 @@ const DEFAULT_TAB: TabKey = 'watches'
 const Collections = () => {
     const { t } = useTranslation(['collection'])
     const { assets } = useAssets()
+    const assetImage = useAssetImage(assets)
 
     const [data, setData] = useState<any[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -45,8 +47,8 @@ const Collections = () => {
     // Incremented on non-shallow route changes to re-trigger URL→store sync
     const [navKey, setNavKey] = useState(0)
 
-    const heroBanner = assets?.find((asset) => asset.name === 'our-collection-1')?.media?.url
-    const ctaImage = assets?.find((asset) => asset.name === 'our-collection-2')?.media?.url
+    const heroBanner = assetImage('our-collection-1').url
+    const ctaImage = assetImage('our-collection-2').url
 
     const categoryId = selectedTab === 0 ? 15 : 16
     const tabLabels = [t('home:highlight.tabs.watches'), t('home:highlight.tabs.accessories')]
@@ -336,7 +338,7 @@ const Collections = () => {
     return (
         <>
             <Seo title={title} />
-            <Hero image={heroBanner} />
+            <Hero image={heroBanner} position={assetImage('our-collection-1').position} />
             <Wrapper
                 data={data}
                 isLoading={isLoading}
@@ -350,7 +352,7 @@ const Collections = () => {
                 brandOptions={brandOptions}
                 brandLoading={isLoadingBrands}
             />
-            <CTA image={ctaImage} />
+            <CTA image={ctaImage} position={assetImage('our-collection-2').position} />
         </>
     )
 }

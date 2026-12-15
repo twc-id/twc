@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { Trans, useTranslation } from 'next-i18next'
 import React from 'react'
 
-const Journey = ({ image }: { image?: string }) => {
+const Journey = ({ image, position }: { image?: string; position?: string }) => {
     const { t } = useTranslation('home')
 
     return (
@@ -42,7 +42,13 @@ const Journey = ({ image }: { image?: string }) => {
                 </div>
             </Container>
             <div className='sticky top-0 z-0 h-[290px] w-full xl:h-[560px]'>
-                <Image src={image || ''} alt='journey' fill className='h-[560px] object-cover object-bottom' />
+                <Image
+                    src={image || ''}
+                    alt='journey'
+                    fill
+                    className='h-[560px] object-cover object-bottom'
+                    style={position ? { objectPosition: position } : undefined}
+                />
             </div>
             {/* Spacer for sticky pin duration */}
             <div className='h-[150px] xl:h-[300px]' aria-hidden='true' />

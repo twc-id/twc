@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { useTranslation } from 'next-i18next'
 import React from 'react'
 
-const WhiteSpace = ({ image }: { image?: string }) => {
+const WhiteSpace = ({ image, position }: { image?: string; position?: string }) => {
     const { t } = useTranslation('about')
 
     return (
@@ -19,6 +19,7 @@ const WhiteSpace = ({ image }: { image?: string }) => {
                     alt='The Watch Collections'
                     fill
                     className='object-cover'
+                    style={position ? { objectPosition: position } : undefined}
                     unoptimized
                 />
             </div>

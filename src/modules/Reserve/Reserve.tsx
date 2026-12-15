@@ -1,5 +1,6 @@
 import Seo from '@components/Seo'
 import { useAssets } from '@hooks/useAsset'
+import { useAssetImage } from '@hooks/useAssetImage'
 import { useComponentVisibility } from '@hooks/useComponentVisibility'
 import CTA from '@modules/Reserve/components/CTA'
 import Hero from '@modules/Reserve/components/Hero'
@@ -12,18 +13,19 @@ import React from 'react'
 const Reserve = () => {
     const { t } = useTranslation('reserve')
     const { assets } = useAssets()
+    const assetImage = useAssetImage(assets)
     const { data: visibility } = useComponentVisibility()
 
-    const heroImage1 = assets?.find((asset) => asset.name === 'reserve-1')?.media?.url
-    const heroImage2 = assets?.find((asset) => asset.name === 'reserve-2')?.media?.url
-    const heroImage3 = assets?.find((asset) => asset.name === 'reserve-3')?.media?.url
-    const reserveImagePin = assets?.find((asset) => asset.name === 'reserve-5')?.media?.url
-    const imagePin = assets?.find((asset) => asset.name === 'reserve-6')?.media?.url
-    const reserveImage1 = assets?.find((asset) => asset.name === 'reserve-7')?.media?.url
-    const reserveImage2 = assets?.find((asset) => asset.name === 'reserve-8')?.media?.url
-    const reserveImage3 = assets?.find((asset) => asset.name === 'reserve-9')?.media?.url
-    const reserveImage4 = assets?.find((asset) => asset.name === 'reserve-10')?.media?.url
-    const ctaImage = assets?.find((asset) => asset.name === 'reserve-11')?.media?.url
+    const heroImage1 = assetImage('reserve-1').url
+    const heroImage2 = assetImage('reserve-2').url
+    const heroImage3 = assetImage('reserve-3').url
+    const reserveImagePin = assetImage('reserve-5').url
+    const imagePin = assetImage('reserve-6').url
+    const reserveImage1 = assetImage('reserve-7').url
+    const reserveImage2 = assetImage('reserve-8').url
+    const reserveImage3 = assetImage('reserve-9').url
+    const reserveImage4 = assetImage('reserve-10').url
+    const ctaImage = assetImage('reserve-11').url
 
     const showWatchTextSection = visibility?.reserve_watch_text_section ?? false
 
@@ -38,7 +40,7 @@ const Reserve = () => {
                 showWatchTextSection={showWatchTextSection}
             />
             <ReserveTimepiece />
-            <ImagePin image={imagePin} />
+            <ImagePin image={imagePin} position={assetImage('reserve-6').position} />
             <HowToReserve
                 reserveImage1={reserveImage1}
                 reserveImage2={reserveImage2}

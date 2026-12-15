@@ -43,6 +43,10 @@ export interface Asset {
     created_at: string
     updated_at: string
     video_banner?: VideoBannerLocalized
+    /** Focal point in percent (twc-media-asset-crop). Default { x: 50, y: 50 } = centre. */
+    focal_point?: { x: number; y: number }
+    /** Optional image used below the xl breakpoint (twc-media-asset-crop). */
+    media_mobile?: Pick<AssetMedia, 'id' | 'title' | 'alt' | 'mime_type' | 'url' | 'width' | 'height'> | null
 }
 
 export interface AssetsResponse {
