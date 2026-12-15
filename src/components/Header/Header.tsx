@@ -373,11 +373,14 @@ const Headers = () => {
 
                     try {
                         setIsSearching(true)
-                        // First, try exact search
+                        // First, try exact search. `products/by-meta?search=` matches every word against
+                        // title, excerpt, brand name, reference, series, model, listing code and SKU,
+                        // and category=15 keeps accessories out of the watch suggestions.
                         const response = await WooCommerce.get(
-                            `product-search?term=${encodeURIComponent(query)}&per_page=8`
+                            `products/by-meta?search=${encodeURIComponent(query.trim())}&category=15&per_page=8`
                         )
-                        const exactResults = response.data || []
+                        const payload = response.data?.data || response.data
+                        const exactResults = Array.isArray(payload) ? payload : []
 
                         if (exactResults.length > 0) {
                             // Found exact match

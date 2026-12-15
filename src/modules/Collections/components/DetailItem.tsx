@@ -303,7 +303,9 @@ const DetailItem: React.FC<PageProps> = ({ product, priceHistory, productPrice }
         { label: 'Gender', key: 'basic-info-gender' },
         { label: 'Status', key: 'basic-info-status' },
         { label: 'Condition', key: 'basic-info-condition' },
-        { label: 'Scope of delivery', key: 'basic-info-scope-of-delivery' }
+        { label: 'Scope of delivery', key: 'basic-info-scope-of-delivery' },
+        // Display only (no listing logic) — WP field Others › Off-Catalog ("Yes" / "No" / empty)
+        { label: 'Off-catalog', key: 'others-off-catalog' }
     ]
 
     // Build basicItems in the defined order, only including items with values
@@ -330,6 +332,8 @@ const DetailItem: React.FC<PageProps> = ({ product, priceHistory, productPrice }
         { label: 'Movement', key: 'caliber-movement' },
         { label: 'Caliber/Movement', key: 'caliber-caliber-movement' },
         { label: 'Base Caliber', key: 'caliber-base-caliber' },
+        { label: 'Winding System', key: 'caliber-winding-system' },
+        { label: 'Mechanism', key: 'caliber-mechanism' },
         { label: 'Power Reserve', key: 'caliber-power-reserve' },
         { label: 'Number of Jewels', key: 'caliber-number-of-jewels' }
     ]
@@ -346,6 +350,7 @@ const DetailItem: React.FC<PageProps> = ({ product, priceHistory, productPrice }
     const caseOrder: Array<{ label: string; key: string }> = [
         { label: 'Case material', key: 'case-material' },
         { label: 'Case diameter', key: 'case-diameter' },
+        { label: 'Case thickness', key: 'case-thickness' },
         { label: 'Dial', key: 'case-dial' },
         { label: 'Dial numerals', key: 'case-dial-numerals' },
         { label: 'Bezel material', key: 'case-bezel-material' },
