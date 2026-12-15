@@ -18,3 +18,6 @@ export const NEWSLETTER_CLIENT_SECRET = process.env.NEXT_PUBLIC_NEWSLETTER_CLIEN
 export const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN
 export const COOKIE_PREFIX = process.env.NEXT_PUBLIC_COOKIE_PREFIX
 export const APP_VERSION = '2.4.17'
+
+// Show a "SOLD" line on product cards for out-of-stock products (default: hidden)
+export const SHOW_SOLD_LABEL = process.env.NEXT_PUBLIC_SHOW_SOLD_LABEL === 'true'
